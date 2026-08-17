@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tìm Gia Sư Ngay - Xác Thực Người Dùng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script>
+        const isLogin = localStorage.getItem("login");
+
+        if (isLogin === "true") {
+            window.location.replace("./index.html");
+        }
+    </script>
+    <style>
+        /* NÉN CSS ĐỂ LOAD NHANH HƠN */
+        body { font-family: 'Inter', sans-serif; }
+        .font-montserrat { font-family: 'Montserrat', sans-serif; }
+        
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: translateY(0) } }
+        .animate-fade-in-up { animation: .6s cubic-bezier(.16,1,.3,1) forwards fadeInUp }
+        
+        ::-webkit-scrollbar { width: 8px }
+        ::-webkit-scrollbar-track { background: #f4efef }
+        ::-webkit-scrollbar-thumb { background: #e2c7c7; border-radius: 10px; border: 2px solid #f4efef }
+        ::-webkit-scrollbar-thumb:hover { background: #c97474 }
+        
+        @keyframes softWiggle { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-8deg) } 75% { transform: rotate(8deg) } }
+        .animate-wiggle-loop { animation: 2.5s ease-in-out infinite softWiggle; transform-origin: center bottom }
+        .group-logo:hover .animate-wiggle-loop { animation: .5s ease-in-out infinite softWiggle }
+        
+        /* CÁC HIỆU ỨNG CỦA FORM XÁC THỰC */
+        .smooth-transition {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .input-focus-effect:focus {
+            border-color: #C97474;
+            box-shadow: 0 0 0 4px rgba(201, 116, 116, 0.15);
+        }
+        /* Ẩn mũi tên tăng giảm của input number */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head> 
+<body class="bg-[#F6F1F1] text-[#3D3333] antialiased selection:bg-[#C97474] selection:text-white flex flex-col min-h-screen">
+
+    <!-- MAIN FORM AREA -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6 md:p-8 animate-fade-in-up relative z-10">
+        <div class="bg-white rounded-3xl shadow-[0_20px_50px_-15px_rgba(201,116,116,0.15),0_1px_3px_rgba(0,0,0,0.05)] border border-[#e2c7c7]/50 w-full max-w-4xl min-h-[620px] flex flex-col md:flex-row overflow-hidden smooth-transition">      
+            
+            <!-- LEFT PANEL -->
+            <div id="left-panel" class="w-full md:w-1/2 p-6 sm:p-10 md:p-12 flex flex-col justify-center bg-[#C97474]/5 md:border-r border-[#e2c7c7]/50 smooth-transition">
+                
+                <div id="msg-login" class="space-y-6 smooth-transition opacity-100 transform translate-x-0 block md:flex md:flex-col">
+                    <div class="space-y-3">
+                        <span class="text-xs font-bold tracking-widest text-[#C97474] uppercase">Welcome Back</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#3D3333] tracking-tight">Chào mừng trở lại!</h2>
+                        <p class="text-[#5A4B4A] text-sm leading-relaxed">Để tiếp tục hành trình khám phá và sử dụng các dịch vụ tìm gia sư cao cấp, vui lòng đăng nhập.</p>
+                    </div>
+                    <div class="pt-2">
+                        <p class="text-xs text-gray-500 mb-3">Chưa có tài khoản thành viên?</p>
+                        <button onclick="switchState('register')" class="w-full sm:w-auto px-6 py-2.5 border-2 border-[#C97474]/20 text-[#3D3333] text-sm font-semibold rounded-xl hover:bg-[#C97474] hover:text-white hover:border-[#C97474] active:scale-95 smooth-transition shadow-sm">
+                            Đăng ký tài khoản
+                        </button>
+                    </div>
+                </div>
+
+                <div id="form-register" class="space-y-6 smooth-transition opacity-0 transform -translate-x-4 hidden">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-[#3D3333] tracking-tight">Tạo tài khoản mới</h2>
+                        <p class="text-xs text-gray-500 mt-1">Đăng ký nhanh chóng chỉ trong vài bước</p>
+                    </div>
+                    
+                    <form class="space-y-4" onsubmit="event.preventDefault(); handleRegisterSubmit();">
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#5A4B4A] uppercase tracking-wider mb-1.5">Họ và tên</label>
+                            <input id="username" type="text" required placeholder="Nguyễn Văn A" class="w-full px-4 py-2.5 border border-[#e2c7c7] rounded-xl text-sm bg-white smooth-transition input-focus-effect outline-none text-[#3D3333]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#5A4B4A] uppercase tracking-wider mb-1.5">Địa chỉ Email</label>
+                            <input id="email" type="email" required placeholder="name@example.com" class="w-full px-4 py-2.5 border border-[#e2c7c7] rounded-xl text-sm bg-white smooth-transition input-focus-effect outline-none text-[#3D3333]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#5A4B4A] uppercase tracking-wider mb-1.5">Mật khẩu</label>
+                            <input id="password" type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 border border-[#e2c7c7] rounded-xl text-sm bg-white smooth-transition input-focus-effect outline-none text-[#3D3333]">
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-[#C97474] text-white text-sm font-bold rounded-xl hover:bg-[#b86767] active:scale-[0.98] smooth-transition shadow-md shadow-rose-200">
+                            Đăng ký ngay
+                        </button>
+                        <button type="button" onclick="switchState('login')" class="block md:hidden w-full text-center text-xs text-gray-500 hover:text-[#C97474] pt-2 smooth-transition">
+                            Bạn đã có tài khoản? <span class="font-bold underline text-[#C97474]">Đăng nhập</span>
+                        </button>
+                    </form>
+
+                </div>
+
+                <div id="form-register-otp" class="space-y-6 smooth-transition opacity-0 transform -translate-x-4 hidden">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-[#3D3333] tracking-tight">Xác thực OTP</h2>
+                        <p class="text-xs text-gray-500 mt-1">Vui lòng nhập mã số 6 chữ số vừa được gửi tới email đăng ký của bạn.</p>
+                    </div>
+                    
+                    <form id="registerVerifyForm" class="space-y-5">
+                        <div class="flex justify-between gap-2 max-w-xs mx-auto">
+                            <input type="number" id="otp-reg-1" oninput="nextOtp(this, 'otp-reg-', 1)" onkeydown="prevOtp(event, this, 'otp-reg-', 1)" class="w-10 h-12 sm:w-12 text-center text-lg font-bold border border-[#e2c7c7] rounded-xl focus:outline-none focus:border-[#C97474] focus:ring-1 focus:ring-[#C97474] bg-white smooth-transition text-[#3D3333]" required>
+                            <input type="number" id="otp-reg-2" oninput="nextOtp(this, 'otp-reg-', 2)" onkeydown="prevOtp(event, this, 'otp-reg-', 2)" class="w-10 h-12 sm:w-12 text-center text-lg font-bold border border-[#e2c7c7] rounded-xl focus:outline-none focus:border-[#C97474] focus:ring-1 focus:ring-[#C97474] bg-white smooth-transition text-[#3D3333]" required>
+                            <input type="number" id="otp-reg-3" oninput="nextOtp(this, 'otp-reg-', 3)" onkeydown="prevOtp(event, this, 'otp-reg-', 3)" class="w-10 h-12 sm:w-12 text-center text-lg font-bold border border-[#e2c7c7] rounded-xl focus:outline-none focus:border-[#C97474] focus:ring-1 focus:ring-[#C97474] bg-white smooth-transition text-[#3D3333]" required>
+                            <input type="number" id="otp-reg-4" oninput="nextOtp(this, 'otp-reg-', 4)" onkeydown="prevOtp(event, this, 'otp-reg-', 4)" class="w-10 h-12 sm:w-12 text-center text-lg font-bold border border-[#e2c7c7] rounded-xl focus:outline-none focus:border-[#C97474] focus:ring-1 focus:ring-[#C97474] bg-white smooth-transition text-[#3D3333]" required>
+                            <input type="number" id="otp-reg-5" oninput="nextOtp(this, 'otp-reg-', 5)" onkeydown="prevOtp(event, this, 'otp-reg-', 5)" class="w-10 h-12 sm:w-12 text-center text-lg font-bold border border-[#e2c7c7] rounded-xl focus:outline-none focus:border-[#C97474] focus:ring-1 focus:ring-[#C97474] bg-white smooth-transition text-[#3D3333]" required>
+                            <input type="number" id="otp-reg-6" oninput="nextOtp(this, 'otp-reg-', 6)" onkeydown="prevOtp(event, this, 'otp-reg-', 6)" class="w-10 h-12 sm:w-12 text-center text-lg font-bold border border-[#e2c7c7] rounded-xl focus:outline-none focus:border-[#C97474] focus:ring-1 focus:ring-[#C97474] bg-white smooth-transition text-[#3D3333]" required>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 bg-[#C97474] text-white text-sm font-bold rounded-xl hover:bg-[#b86767] active:scale-[0.98] smooth-transition shadow-md shadow-rose-200">
+                            Xác nhận tài khoản
+                        </button>
+                        <button type="button" onclick="backToRegisterInput()" class="w-full text-center text-xs text-gray-500 hover:text-[#C97474] transition underline">
+                            Quay lại sửa thông tin
+                        </button>
+                    </form>
+                    <script>
+                        document.getElementById("registerVerifyForm").addEventListener("submit", function(e) {
+                            e.preventDefault();
+
+                            let code = "";
+
+                            for (let i = 1; i <= 6; i++) {
+                                code += document.getElementById(`otp-reg-${i}`).value;
+                            }
+
+                            console.log("OTP:", code);
+
+                            if (code === "260927") {
+                                alert("OTP bạn đã nhập đúng, vui lòng quay lại đăng nhập!!");
+                                location.reload();
+                            } else {
+                                alert("OTP không chính xác!!");
+
+                                for (let i = 1; i <= 6; i++) {
+                                    document.getElementById(`otp-reg-${i}`).value = "";
+                                }
+
+                                document.getElementById("otp-reg-1").focus();
+                            }
+                        });
+                    </script>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div id="right-panel" class="w-full md:w-1/2 p-6 sm:p-10 md:p-12 flex flex-col justify-center smooth-transition bg-white">
+                
+                <div id="form-login" class="space-y-6 smooth-transition opacity-100 transform translate-x-0 block">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-[#3D3333] tracking-tight">Đăng nhập hệ thống</h2>
+                        <p class="text-xs text-gray-500 mt-1">Nhập thông tin tài khoản của bạn bên dưới</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="flex items-center justify-center space-x-2 py-2.5 border border-[#e2c7c7] rounded-xl text-xs font-bold text-[#5A4B4A] bg-white hover:bg-[#fbf9f9] hover:border-[#C97474]/50 active:scale-95 smooth-transition shadow-sm">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                            <span>Google</span>
+                        </button>
+                        <button class="flex items-center justify-center space-x-2 py-2.5 border border-[#e2c7c7] rounded-xl text-xs font-bold text-[#5A4B4A] bg-white hover:bg-[#fbf9f9] hover:border-[#C97474]/50 active:scale-95 smooth-transition shadow-sm">
+                            <svg class="h-4 w-4 fill-[#1877F2]" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                            <span>Facebook</span>
+                        </button>
+                    </div>
+
+                    <div class="relative flex py-1 items-center">
+                        <div class="flex-grow border-t border-[#e2c7c7]/60"></div>
+                        <span class="flex-shrink mx-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Hoặc bằng Email</span>
+                        <div class="flex-grow border-t border-[#e2c7c7]/60"></div>
+                    </div>
+
+                    <form id="singupFrom" class="space-y-4">
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#5A4B4A] uppercase tracking-wider mb-1.5">Địa chỉ Email</label>
+                            <input id="loginEmail" type="email" placeholder="name@example.com" class="w-full px-4 py-2.5 border border-[#e2c7c7] rounded-xl text-sm bg-white smooth-transition input-focus-effect outline-none text-[#3D3333]">
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="block text-[11px] font-bold text-[#5A4B4A] uppercase tracking-wider">Mật khẩu</label>
+                                <button type="button" onclick="toggleModal(true)" class="text-xs font-semibold text-gray-500 hover:text-[#C97474] smooth-transition hover:underline">Quên mật khẩu?</button>
+                            </div>
+                            <input id="loginPassword" type="password" placeholder="••••••••" class="w-full px-4 py-2.5 border border-[#e2c7c7] rounded-xl text-sm bg-white smooth-transition input-focus-effect outline-none text-[#3D3333]">
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-[#C97474] text-white text-sm font-bold rounded-xl hover:bg-[#b86767] active:scale-[0.98] smooth-transition shadow-md shadow-rose-200">
+                            Đăng nhập
+                        </button>
+                        <button type="button" onclick="switchState('register')" class="block md:hidden w-full text-center text-xs text-gray-500 hover:text-[#C97474] pt-2 smooth-transition">
+                            Chưa có tài khoản? <span class="font-bold underline text-[#C97474]">Đăng ký ngay</span>
+                        </button>
+                    </form>
+
+                    <script>
+                        document.getElementById("singupFrom").addEventListener("submit", function(e) {
+                            e.preventDefault();
+
+                            const loginEmail = document.getElementById("loginEmail").value.trim();
+                            const loginPassword = document.getElementById("loginPassword").value;
+              
+                            const data = JSON.parse(localStorage.getItem("DemoBackend") || "{}");
+
+                            if (data.EMAIL === loginEmail && data.PASSWORD === loginPassword) {
+                                alert("Đăng nhập thành công!");
+                                
+                                localStorage.setItem("login", "true");
+                                window.location.href = "./index.html";
+                            } else {
+                                alert("Email hoặc mật khẩu không đúng!");
+                            }
+                        })
+                    </script>
+                </div>
+
+                <div id="msg-register" class="space-y-6 smooth-transition opacity-0 transform translate-x-4 hidden">
+                    <div class="space-y-3">
+                        <span class="text-xs font-bold tracking-widest text-[#C97474] uppercase">Join Us</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#3D3333] tracking-tight">Khám phá điều mới!</h2>
+                        <p class="text-[#5A4B4A] text-sm leading-relaxed">Đăng ký ngay tài khoản hôm nay để nhận được các đặc quyền, thông báo gia sư và khóa học mới nhất từ hệ thống.</p>
+                    </div>
+                    <div class="pt-2">
+                        <p class="text-xs text-gray-500 mb-3">Đã có tài khoản thành viên từ trước?</p>
+                        <button onclick="switchState('login')" class="w-full sm:w-auto px-6 py-2.5 border-2 border-[#C97474]/20 text-[#3D3333] text-sm font-semibold rounded-xl hover:bg-[#C97474] hover:text-white hover:border-[#C97474] active:scale-95 smooth-transition shadow-sm">
+                            Đăng nhập ngay
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL QUÊN MẬT KHẨU -->
+    <div id="forgot-modal" class="fixed inset-0 bg-[#3D3333]/40 backdrop-blur-sm hidden items-center justify-center p-4 z-50 smooth-transition opacity-0">
+        <div class="bg-white rounded-3xl shadow-[0_20px_50px_rgba(201,116,116,0.1)] border border-[#e2c7c7]/50 max-w-md w-full p-6 sm:p-8 space-y-5 transform scale-95 smooth-transition" id="modal-content">
+            
+            <div class="flex justify-end absolute top-4 right-4 z-10">
+                <button onclick="toggleModal(false)" class="text-gray-400 hover:text-[#C97474] hover:bg-[#C97474]/10 p-1.5 rounded-lg smooth-transition">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+
+            <div id="forgot-step-email" class="space-y-4 smooth-transition block opacity-100">
+                <div class="space-y-1 pr-6">
+                    <h3 class="text-lg font-extrabold text-[#3D3333]">Khôi phục mật khẩu</h3>
+                    <p class="text-xs text-[#5A4B4A] leading-relaxed">Nhập email của bạn để nhận mã OTP xác thực khôi phục mật khẩu.</p>
+                </div>
+                <form class="space-y-4" onsubmit="event.preventDefault(); goToForgotStep('otp');">
+                    <div>
+                        <label class="block text-[11px] font-bold text-[#5A4B4A] uppercase tracking-wider mb-1.5">Địa chỉ Email</label>
+                        <input type="email" required placeholder="name@example.com" class="w-full px-4 py-2.5 border border-[#e2c7c7] rounded-xl text-sm bg-white smooth-transition input-focus-effect outline-none text-[#3D3333]">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 bg-[#C97474] text-white text-sm font-bold rounded-xl hover:bg-[#b86767] active:scale-95 smooth-transition shadow-md shadow-rose-200">
+                        Gửi mã OTP
+                    </button>
+                </form>
+            </div>
+
+            <div id="forgot-step-otp" class="space-y-4 smooth-transition hidden opacity-0">
+                <div class="space-y-1">
+                    <h3 class="text-lg font-extrabold text-[#3D3333]">Xác thực mã OTP</h3>
+                    <p class="text-xs text-[#5A4B4A] leading-relaxed">Mã OTP gồm 6 chữ số vừa được gửi đến email của bạn.</p>
+                </div>
+                <form class="space-y-5" onsubmit="event.preventDefault(); goToForgotStep('reset');">
+                    <div class="flex justify-between gap-2 max-w-xs mx-auto">
+                        <input type="number" id="otp-forgot-1" oninput="nextOtp(this, 'otp-forgot-', 1)" onkeydown="prevOtp(event, this, 'otp-forgot-', 1)" class="w-10 h-12 text-center text-lg font-bold border border-[#e2c7c7] rounded-xl focus:outline-none focus:border-[#C97474] bg-white smooth-transition text-[#3D3333]" required>
+                        <input type="number" id="otp-forgot-2" oninput="nextOtp(this, 'otp-forgot-', 2)" onkeydown="prevOtp(event, this, 'otp-forgot-', 2)" class="w-10 h-12 text-center text-lg font-bold border border-[#e2c7c7] rounded-xl focus:outline-none focus:border-[#C97474] bg-white smooth-transition text-[#3D3333]" required>
+                        <input type="number" id="otp-forgot-3" oninput="nextOtp(this, 'otp-forgot-', 3)" onkeydown="prevOtp(event, this, 'otp-forgot-', 3)" class="w-10 h-12 text-center text-lg font-bold border border-[#e2c7c7] rounded-xl focus:outline-none focus:border-[#C97474] bg-white smooth-transition text-[#3D3333]" required>
+                        <input type="number" id="otp-forgot-4" oninput="nextOtp(this, 'otp-forgot-', 4)" onkeydown="prevOtp(event, this, 'otp-forgot-', 4)" class="w-10 h-12 text-center text-lg font-bold border border-[#e2c7c7] rounded-xl focus:outline-none focus:border-[#C97474] bg-white smooth-transition text-[#3D3333]" required>
+                        <input type="number" id="otp-forgot-5" oninput="nextOtp(this, 'otp-forgot-', 5)" onkeydown="prevOtp(event, this, 'otp-forgot-', 5)" class="w-10 h-12 text-center text-lg font-bold border border-[#e2c7c7] rounded-xl focus:outline-none focus:border-[#C97474] bg-white smooth-transition text-[#3D3333]" required>
+                        <input type="number" id="otp-forgot-6" oninput="nextOtp(this, 'otp-forgot-', 6)" onkeydown="prevOtp(event, this, 'otp-forgot-', 6)" class="w-10 h-12 text-center text-lg font-bold border border-[#e2c7c7] rounded-xl focus:outline-none focus:border-[#C97474] bg-white smooth-transition text-[#3D3333]" required>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 bg-[#C97474] text-white text-sm font-bold rounded-xl hover:bg-[#b86767] active:scale-95 smooth-transition shadow-md shadow-rose-200">
+                        Xác nhận OTP
+                    </button>
+                </form>
+            </div>
+
+            <div id="forgot-step-reset" class="space-y-4 smooth-transition hidden opacity-0">
+                <div class="space-y-1">
+                    <h3 class="text-lg font-extrabold text-[#3D3333]">Đặt lại mật khẩu</h3>
+                    <p class="text-xs text-[#5A4B4A] leading-relaxed">Vui lòng tạo mật khẩu mới an toàn hơn cho tài khoản của bạn.</p>
+                </div>
+                <form class="space-y-4" onsubmit="event.preventDefault(); alert('Thay đổi mật khẩu thành công! Hãy đăng nhập lại.'); toggleModal(false);">
+                    <div>
+                        <label class="block text-[11px] font-bold text-[#5A4B4A] uppercase tracking-wider mb-1.5">Mật khẩu mới</label>
+                        <input type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 border border-[#e2c7c7] rounded-xl text-sm bg-white smooth-transition input-focus-effect outline-none text-[#3D3333]">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-[#5A4B4A] uppercase tracking-wider mb-1.5">Xác nhận mật khẩu mới</label>
+                        <input type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 border border-[#e2c7c7] rounded-xl text-sm bg-white smooth-transition input-focus-effect outline-none text-[#3D3333]">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 bg-[#C97474] text-white text-sm font-bold rounded-xl hover:bg-[#b86767] active:scale-95 smooth-transition shadow-md shadow-rose-200">
+                        Cập nhật mật khẩu
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Xử lý tự động chuyển ô (Auto-Tab) khi nhập mã OTP ---
+        function nextOtp(current, prefix, index) {
+            current.value = current.value.replace(/[^0-9]/g, '');
+            if (current.value.length >= 1 && index < 6) {
+                document.getElementById(prefix + (index + 1)).focus();
+            }
+        }
+        function prevOtp(e, current, prefix, index) {
+            if (e.key === 'Backspace' && current.value.length === 0 && index > 1) {
+                document.getElementById(prefix + (index - 1)).focus();
+            }
+        }
+
+        // --- Chuyển đổi trạng thái Đăng nhập / Đăng ký ---
+        function switchState(state) {
+            const msgLogin = document.getElementById('msg-login');
+            const formRegister = document.getElementById('form-register');
+            const formRegisterOtp = document.getElementById('form-register-otp');
+            const formLogin = document.getElementById('form-login');
+            const msgRegister = document.getElementById('msg-register');
+            
+            if (state === 'register') {
+                msgLogin.classList.add('opacity-0', 'translate-x-4');
+                formLogin.classList.add('opacity-0', '-translate-x-4');
+                
+                setTimeout(() => {
+                    msgLogin.classList.replace('block', 'hidden');
+                    msgLogin.classList.replace('md:flex', 'md:hidden');
+                    formLogin.classList.replace('block', 'hidden');
+                    formRegisterOtp.classList.replace('block', 'hidden'); 
+                    
+                    formRegister.classList.replace('hidden', 'block');
+                    msgRegister.classList.replace('hidden', 'block');
+                    msgRegister.classList.replace('md:hidden', 'md:flex');
+                    
+                    void formRegister.offsetWidth; 
+                    formRegister.classList.remove('opacity-0', '-translate-x-4');
+                    msgRegister.classList.remove('opacity-0', 'translate-x-4');
+                }, 200);
+            } else {
+                formRegister.classList.add('opacity-0', '-translate-x-4');
+                formRegisterOtp.classList.add('opacity-0', '-translate-x-4');
+                msgRegister.classList.add('opacity-0', 'translate-x-4');
+                
+                setTimeout(() => {
+                    formRegister.classList.replace('block', 'hidden');
+                    formRegisterOtp.classList.replace('block', 'hidden');
+                    msgRegister.classList.replace('block', 'hidden');
+                    msgRegister.classList.replace('md:flex', 'md:hidden');
+                    
+                    msgLogin.classList.replace('hidden', 'block');
+                    msgLogin.classList.replace('md:hidden', 'md:flex');
+                    formLogin.classList.replace('hidden', 'block');
+                    
+                    void formLogin.offsetWidth;
+                    msgLogin.classList.remove('opacity-0', 'translate-x-4');
+                    formLogin.classList.remove('opacity-0', '-translate-x-4');
+                }, 200);
+            }
+        }
+
+        // --- Hàm xử lý Đăng ký -> OTP ---
+        function handleRegisterSubmit() {
+            const formRegister = document.getElementById('form-register');
+            const formRegisterOtp = document.getElementById('form-register-otp');
+            const usernameRegister = document.getElementById('username').value;
+            const emailRegister = document.getElementById('email').value;
+            const passwordRegister = document.getElementById('password').value;
+
+            localStorage.setItem("DemoBackend",JSON.stringify({
+                "USERNAME" : usernameRegister,
+                "PASSWORD" : passwordRegister,
+                "EMAIL": emailRegister
+            }))
+
+            formRegister.classList.add('opacity-0', '-translate-x-4');
+            setTimeout(() => {
+                formRegister.classList.replace('block', 'hidden');
+                formRegisterOtp.classList.replace('hidden', 'block');
+                
+                void formRegisterOtp.offsetWidth;
+                formRegisterOtp.classList.remove('opacity-0', '-translate-x-4');
+                document.getElementById('otp-reg-1').focus(); 
+            }, 200);
+        }
+
+        function backToRegisterInput() {
+            const formRegister = document.getElementById('form-register');
+            const formRegisterOtp = document.getElementById('form-register-otp');
+            
+            formRegisterOtp.classList.add('opacity-0', '-translate-x-4');
+            setTimeout(() => {
+                formRegisterOtp.classList.replace('block', 'hidden');
+                formRegister.classList.replace('hidden', 'block');
+                void formRegister.offsetWidth;
+                formRegister.classList.remove('opacity-0', '-translate-x-4');
+            }, 200);
+        }
+
+        // --- Quản lý Modal Quên mật khẩu ---
+        function toggleModal(show) {
+            const modal = document.getElementById('forgot-modal');
+            const content = document.getElementById('modal-content');
+            
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                void modal.offsetWidth; 
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            } else {
+                modal.classList.add('opacity-0');
+                content.classList.remove('scale-100');
+                content.classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.remove('flex');
+                    modal.classList.add('hidden');
+                    goToForgotStep('email'); 
+                }, 400); 
+            }
+        }
+
+        function goToForgotStep(step) {
+            const steps = ['email', 'otp', 'reset'];
+            steps.forEach(s => {
+                const el = document.getElementById('forgot-step-' + s);
+                if (s === step) {
+                    el.classList.remove('hidden');
+                    void el.offsetWidth;
+                    el.classList.remove('opacity-0');
+                } else {
+                    el.classList.add('opacity-0');
+                    el.classList.add('hidden');
+                }
+            });
+            if (step === 'otp') {
+                setTimeout(() => { document.getElementById('otp-forgot-1').focus(); }, 100);
+            }
+        }
+    </script>
+</body>
+</html>
